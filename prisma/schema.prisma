@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  MANAGER
+  EMPLOYEE
+}
+
+enum RequestStatus {
+  NEW
+  ASSIGNED
+  COMPLETED
+}
+
+enum TaskStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+}
+
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+}
+
+// One shop. Every other table belongs to exactly one Business.
+model Business {
+  id        String    @id @default(cuid())
+  name      String
+  createdAt DateTime  @default(now())
+  users     User[]
+  requests  Request[]
+  tasks     Task[]
+}
+
+model User {
+  id         String    @id @default(cuid())
+  businessId String
+  business   Business  @relation(fields: [businessId], references: [id])
+  email      String    @unique
+  name       String
+  role       Role      @default(EMPLOYEE)
+  createdAt  DateTime  @default(now())
+  requests   Request[]
+  tasks      Task[]
+
+  @@unique([id, businessId])
+  @@index([businessId])
+}
+
+model Request {
+  id          String        @id @default(cuid())
+  businessId  String
+  business    Business      @relation(fields: [businessId], references: [id])
+  createdById String
+  // Matching on businessId too means the creator must be from the same shop.
+  createdBy   User          @relation(fields: [createdById, businessId], references: [id, businessId])
+  text        String
+  category    String?
+  priority    Priority?
+  status      RequestStatus @default(NEW)
+  createdAt   DateTime      @default(now())
+  tasks       Task[]
+
+  @@unique([id, businessId])
+  @@index([businessId, status])
+}
+
+model Task {
+  id             String     @id @default(cuid())
+  businessId     String
+  business       Business   @relation(fields: [businessId], references: [id])
+  requestId      String
+  request        Request    @relation(fields: [requestId, businessId], references: [id, businessId])
+  assigneeId     String
+  assignee       User       @relation(fields: [assigneeId, businessId], references: [id, businessId])
+  dueDate        DateTime?
+  status         TaskStatus @default(OPEN)
+  completionNote String?
+  createdAt      DateTime   @default(now())
+
+  @@index([businessId, assigneeId, status])
+}
