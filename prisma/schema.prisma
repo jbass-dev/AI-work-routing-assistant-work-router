@@ -41,15 +41,16 @@ model Business {
 }
 
 model User {
-  id         String    @id @default(cuid())
-  businessId String
-  business   Business  @relation(fields: [businessId], references: [id])
-  email      String    @unique
-  name       String
-  role       Role      @default(EMPLOYEE)
-  createdAt  DateTime  @default(now())
-  requests   Request[]
-  tasks      Task[]
+  id           String    @id @default(cuid())
+  businessId   String
+  business     Business  @relation(fields: [businessId], references: [id])
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         Role      @default(EMPLOYEE)
+  createdAt    DateTime  @default(now())
+  requests     Request[]
+  tasks        Task[]
 
   @@unique([id, businessId])
   @@index([businessId])
