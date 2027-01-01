@@ -64,6 +64,8 @@ model Request {
   // Matching on businessId too means the creator must be from the same shop.
   createdBy   User          @relation(fields: [createdById, businessId], references: [id, businessId])
   text        String
+  // Sent with the form, so a retried submit cannot save a second copy.
+  submissionKey String
   category    String?
   priority    Priority?
   status      RequestStatus @default(NEW)
@@ -71,6 +73,7 @@ model Request {
   tasks       Task[]
 
   @@unique([id, businessId])
+  @@unique([businessId, submissionKey])
   @@index([businessId, status])
 }
 

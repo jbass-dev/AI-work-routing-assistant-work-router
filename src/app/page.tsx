@@ -11,6 +11,9 @@ export default async function Home() {
       <p className="mt-2">
         Signed in as {user.name} ({user.role.toLowerCase()})
       </p>
+      <Link href="/requests" className="mt-4 block underline">
+        Requests
+      </Link>
       {user.role === "MANAGER" && (
         <Link href="/manager" className="mt-4 block underline">
           Manager page
