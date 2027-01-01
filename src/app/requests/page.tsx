@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
+import { assign } from "../tasks/actions";
 import { RequestForm } from "./request-form";
 
 export default async function RequestsPage() {
@@ -18,6 +19,15 @@ export default async function RequestsPage() {
     take: 50,
   });
 
+  const employees =
+    user.role === "MANAGER"
+      ? await db.user.findMany({
+          where: { businessId: user.businessId, role: "EMPLOYEE" },
+          select: { id: true, name: true },
+          orderBy: { name: "asc" },
+        })
+      : [];
+
   // One key per blank form. A new key clears the form after a save.
   const submissionKey = randomUUID();
 
@@ -32,6 +42,28 @@ export default async function RequestsPage() {
             <p className="mt-1 text-sm opacity-70">
               {request.createdBy.name} · {request.status.toLowerCase()}
             </p>
+            {user.role === "MANAGER" && request.status === "NEW" && (
+              <form action={assign} className="mt-3 flex flex-wrap items-end gap-2">
+                <input type="hidden" name="requestId" value={request.id} />
+                <label className="flex flex-col text-sm">
+                  Assign to
+                  <select name="assigneeId" required className="rounded border bg-background p-2">
+                    {employees.map((employee) => (
+                      <option key={employee.id} value={employee.id}>
+                        {employee.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col text-sm">
+                  Due (optional)
+                  <input type="date" name="dueDate" className="rounded border p-2" />
+                </label>
+                <button disabled={employees.length === 0} className="rounded border px-3 py-2 disabled:opacity-50">
+                  Assign
+                </button>
+              </form>
+            )}
           </li>
         ))}
         {requests.length === 0 && <li>No requests yet.</li>}

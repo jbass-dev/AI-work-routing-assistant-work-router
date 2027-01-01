@@ -14,6 +14,9 @@ export default async function Home() {
       <Link href="/requests" className="mt-4 block underline">
         Requests
       </Link>
+      <Link href="/tasks" className="mt-4 block underline">
+        Tasks
+      </Link>
       {user.role === "MANAGER" && (
         <Link href="/manager" className="mt-4 block underline">
           Manager page
